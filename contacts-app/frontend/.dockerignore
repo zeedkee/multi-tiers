@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+*.env
+.git/
+.gitignore
+*.md
+docs/
+*.log
+*.tmp
+*.swp
+*.bak
+dist/

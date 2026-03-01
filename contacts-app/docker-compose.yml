@@ -1,0 +1,117 @@
+---
+# =============================================================
+#  Docker Compose – Application Multi-Tiers : Contacts
+#  Architecture : Frontend (nginx) → Backend (FastAPI) → DB (PostgreSQL)
+# =============================================================
+
+name: contacts-app
+
+services:
+
+  # ── 1. Base de données ──────────────────────────────────────
+  database:
+    image: postgres:16.3-alpine
+    container_name: contacts_db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB:       ${DB_NAME}
+      POSTGRES_USER:     ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+    networks:
+      - backend-net
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+  # ── 2. Backend (FastAPI) ────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: contacts_backend
+    restart: unless-stopped
+
+    environment:
+      PORT:        ${BACKEND_PORT:-8000}
+      DB_HOST:     ${DB_HOST:-database}
+      DB_PORT:     ${DB_PORT:-5432}
+      DB_NAME:     ${DB_NAME}
+      DB_USER:     ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+
+    depends_on:
+      database:
+        condition: service_healthy
+
+    networks:
+      - frontend-net
+      - backend-net
+
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  # ── 3. Frontend (nginx) ─────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: contacts_frontend
+    restart: unless-stopped
+
+    environment:
+      # Injectée dans /env.js via la config nginx
+      API_URL: ${API_URL:-http://localhost:8000}
+
+    ports:
+      - "8080:80"
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    networks:
+      - frontend-net
+
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+
+# =============================================================
+#  Réseaux (bridge – principe du moindre privilège)
+# =============================================================
+networks:
+  frontend-net:
+    driver: bridge
+    name: contacts_frontend_net
+
+  backend-net:
+    driver: bridge
+    name: contacts_backend_net
+
+# =============================================================
+#  Volumes
+# =============================================================
+volumes:
+  postgres-data:
+    name: contacts_postgres_data

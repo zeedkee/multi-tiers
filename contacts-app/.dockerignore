@@ -1,0 +1,10 @@
+.git/
+.gitignore
+*.md
+docs/
+node_modules/
+.env
+.env.*
+*.log
+*.tmp
+*.swp

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📋 Gestionnaire de Contacts</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <h1>📋 Gestionnaire de Contacts</h1>
+      <span id="counter" class="badge">0 contact(s)</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── Formulaire ── -->
+    <section class="card form-card">
+      <h2 id="form-title">➕ Ajouter un contact</h2>
+      <form id="contact-form" novalidate>
+        <input type="hidden" id="contact-id" />
+
+        <div class="form-row">
+          <label for="nom">Nom <span class="required">*</span></label>
+          <input type="text" id="nom" placeholder="Jean Dupont" required />
+        </div>
+
+        <div class="form-row">
+          <label for="email">Email <span class="required">*</span></label>
+          <input type="email" id="email" placeholder="jean@example.com" required />
+        </div>
+
+        <div class="form-row">
+          <label for="telephone">Téléphone <span class="required">*</span></label>
+          <input type="tel" id="telephone" placeholder="+33 6 12 34 56 78" required />
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-btn" class="btn btn-primary">Ajouter</button>
+          <button type="button" id="cancel-btn" class="btn btn-secondary hidden">Annuler</button>
+        </div>
+
+        <p id="form-error" class="form-error hidden"></p>
+      </form>
+    </section>
+
+    <!-- ── Liste ── -->
+    <section class="card list-card">
+      <div class="list-header">
+        <h2>📂 Liste des contacts</h2>
+        <input type="text" id="search" placeholder="🔍 Rechercher…" />
+      </div>
+
+      <div id="loading" class="state-msg">Chargement…</div>
+      <div id="empty" class="state-msg hidden">Aucun contact trouvé.</div>
+
+      <div id="contact-list" class="contact-grid hidden"></div>
+    </section>
+
+  </main>
+
+  <!-- ── Toast ── -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ── Modal confirmation ── -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal">
+      <p id="modal-msg">Supprimer ce contact ?</p>
+      <div class="modal-actions">
+        <button id="modal-confirm" class="btn btn-danger">Supprimer</button>
+        <button id="modal-cancel"  class="btn btn-secondary">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Variables d'environnement injectées par nginx -->
+  <script src="/env.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
